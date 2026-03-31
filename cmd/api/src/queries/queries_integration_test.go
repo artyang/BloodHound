@@ -62,6 +62,12 @@ func setupIntegrationTestSuite(t *testing.T, fixturesPath string) IntegrationTes
 		defaultGraph = schema.DefaultGraph()
 	)
 
+	cfg, err := config.NewDefaultConfiguration()
+	if err != nil {
+		t.Logf("Error creating new default configuration: %v", err)
+	}
+	cfg.Database.Connection = connConf.URL()
+
 	defaultGraph.Nodes.Add(graph.StringKind("Person"))
 
 	openGraphSchema := graph.Schema{
@@ -72,10 +78,10 @@ func setupIntegrationTestSuite(t *testing.T, fixturesPath string) IntegrationTes
 	}
 
 	//#region Setup for dbs
-	pool, err := pg.NewPool(connConf.URL())
+	pool, err := pg.NewPool(cfg.Database)
 	require.NoError(t, err)
 
-	gormDB, err := database.OpenDatabase(connConf.URL())
+	gormDB, err := database.OpenDatabase(cfg.Database)
 	require.NoError(t, err)
 
 	db := database.NewBloodhoundDB(gormDB, auth.NewIdentityResolver(), config.Configuration{})
