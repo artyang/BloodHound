@@ -40,10 +40,11 @@ export const useSearch = (keyword: string, type: string | undefined) => {
     const timeout = timeoutLimitEnabled ? 60000 : 0;
 
     const kindsQuery = useGraphKinds();
+    const kinds = kindsQuery.data?.kinds ?? [];
 
     // the current behavior is to case insensitive match the kind name from the input
     // find and use the case sensitive kind name because the API requires the correct case
-    const kind = kindsQuery.data?.kinds.find((kind) => kind.toLocaleLowerCase() === type?.toLocaleLowerCase()) ?? type;
+    const kind = kinds.find((kind) => kind.toLocaleLowerCase() === type?.toLocaleLowerCase()) ?? type;
 
     return useQuery<SearchResults, any>({
         queryKey: searchKeys.detail(keyword, type),
