@@ -378,3 +378,5 @@ export type FindingSchema = {
 };
 
 export type FindingSchemaResponse = PaginatedResponse<{ findings: FindingSchema[] }>;
+
+export type GraphKindsResponse = BasicResponse<{ kinds: string[]; node_kinds: string[]; edge_kinds: string[] }>;

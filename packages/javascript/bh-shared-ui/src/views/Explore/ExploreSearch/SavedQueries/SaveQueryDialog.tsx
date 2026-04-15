@@ -36,9 +36,9 @@ import {
     VisuallyHidden,
 } from 'doodle-ui';
 import { UpdateUserQueryRequest } from 'js-client-library';
-import { useQuery } from 'react-query';
 import { graphSchema } from '../../../../constants';
-import { apiClient, cn } from '../../../../utils';
+import { useGraphKinds } from '../../../../hooks/useGraphKinds';
+import { cn } from '../../../../utils';
 import { useSavedQueriesContext } from '../../providers';
 import { CypherSearchState } from '../types';
 import ConfirmUpdateQueryDialog from './ConfirmUpdateQueryDialog';
@@ -108,10 +108,7 @@ const SaveQueryDialog: React.FC<{
         }
     };
     const cypherEditorRef = useRef<CypherEditor | null>(null);
-    const kindsQuery = useQuery({
-        queryKey: ['graph-kinds'],
-        queryFn: ({ signal }) => apiClient.getKinds({ signal }).then((res) => res.data.data.kinds),
-    });
+    const kindsQuery = useGraphKinds();
 
     const handleConfirmUpdate = () => {
         if (id) {
