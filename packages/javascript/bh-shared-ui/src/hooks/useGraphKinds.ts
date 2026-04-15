@@ -19,5 +19,5 @@ import { apiClient } from '../utils/api';
 export const useGraphKinds = () =>
     useQuery({
         queryKey: ['graph-kinds'],
-        queryFn: ({ signal }) => apiClient.getKinds({ signal }).then((res) => res.data.data.kinds),
+        queryFn: ({ signal }) => apiClient.getKinds({ signal }).then((res) => res.data.data),
     });
