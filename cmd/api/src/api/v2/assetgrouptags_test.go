@@ -478,8 +478,9 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 					apitest.BodyStruct(input, testSelector)
 				},
 				Setup: func() {
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphDb.EXPECT().
-						PrepareCypherQuery(gomock.Any(), int64(-3)).
+						PrepareCypherQuery(gomock.Any(), int64(-3), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 					mockDB.EXPECT().
 						CreateAssetGroupTagSelector(gomock.Any(), 1, user, testSelector.Name, testSelector.Description, false, true, testSelector.AutoCertify, testSelector.Seeds).
@@ -502,8 +503,9 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 				Setup: func() {
 					mockDB.EXPECT().GetAssetGroupTag(gomock.Any(), 1).
 						Return(model.AssetGroupTag{}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphDb.EXPECT().
-						PrepareCypherQuery("this should be a string of cypher", int64(-3)).
+						PrepareCypherQuery("this should be a string of cypher", int64(-3), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 					mockDB.EXPECT().
 						CreateAssetGroupTagSelector(gomock.Any(), 1, user, testSelector.Name, testSelector.Description, false, true, testSelector.AutoCertify, testSelector.Seeds).
@@ -524,8 +526,9 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 				Setup: func() {
 					mockDB.EXPECT().GetAssetGroupTag(gomock.Any(), 1).
 						Return(model.AssetGroupTag{}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphDb.EXPECT().
-						PrepareCypherQuery(gomock.Any(), int64(-3)).
+						PrepareCypherQuery(gomock.Any(), int64(-3), gomock.Any()).
 						Return(queries.PreparedQuery{}, queries.ErrCypherQueryTooComplex).Times(1)
 
 				},
@@ -551,6 +554,7 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 				Setup: func() {
 					mockDB.EXPECT().GetAssetGroupTag(gomock.Any(), 1).
 						Return(model.AssetGroupTag{}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
 					apitest.StatusCode(output, http.StatusBadRequest)
@@ -574,6 +578,7 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 				Setup: func() {
 					mockDB.EXPECT().GetAssetGroupTag(gomock.Any(), 1).
 						Return(model.AssetGroupTag{Type: model.AssetGroupTagTypeTier}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
 					apitest.StatusCode(output, http.StatusBadRequest)
@@ -598,6 +603,7 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 				Setup: func() {
 					mockDB.EXPECT().GetAssetGroupTag(gomock.Any(), 1).
 						Return(model.AssetGroupTag{Type: model.AssetGroupTagTypeLabel}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
 					apitest.StatusCode(output, http.StatusBadRequest)
@@ -621,8 +627,9 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 						Return(model.AssetGroupTagSelector{Name: "TestSelector"}, nil).Times(1)
 					mockDB.EXPECT().GetAssetGroupTag(gomock.Any(), 1).
 						Return(model.AssetGroupTag{Type: model.AssetGroupTagTypeTier}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphDb.EXPECT().
-						PrepareCypherQuery(gomock.Any(), int64(-3)).
+						PrepareCypherQuery(gomock.Any(), int64(-3), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
@@ -655,6 +662,7 @@ func TestResources_CreateAssetGroupTagSelector(t *testing.T) {
 						Return(model.AssetGroupTagSelector{Name: "TestSelector"}, nil).Times(1)
 					mockDB.EXPECT().GetAssetGroupTag(gomock.Any(), 1).
 						Return(model.AssetGroupTag{}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
 					apitest.StatusCode(output, http.StatusCreated)
@@ -1047,10 +1055,6 @@ func TestResources_UpdateAssetGroupTagSelector(t *testing.T) {
 						Return(model.AssetGroupTag{ID: 1}, nil).Times(1)
 					mockDB.EXPECT().GetAssetGroupTagSelectorBySelectorId(gomock.Any(), 1).
 						Return(model.AssetGroupTagSelector{AssetGroupTagId: 1, IsDefault: true}, nil).Times(1)
-
-					mockGraphDb.EXPECT().
-						PrepareCypherQuery(gomock.Any(), gomock.Any()).
-						Return(queries.PreparedQuery{}, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
 					apitest.StatusCode(output, http.StatusForbidden)
@@ -1087,6 +1091,10 @@ func TestResources_UpdateAssetGroupTagSelector(t *testing.T) {
 						Return(model.AssetGroupTag{ID: 1}, nil).Times(1)
 					mockDB.EXPECT().GetAssetGroupTagSelectorBySelectorId(gomock.Any(), 1).
 						Return(model.AssetGroupTagSelector{AssetGroupTagId: 1}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
+					mockGraphDb.EXPECT().
+						PrepareCypherQuery(gomock.Any(), int64(queries.DefaultQueryFitnessLowerBoundSelector), gomock.Any()).
+						Return(queries.PreparedQuery{}, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
 					apitest.StatusCode(output, http.StatusInternalServerError)
@@ -1174,8 +1182,9 @@ func TestResources_UpdateAssetGroupTagSelector(t *testing.T) {
 						Return(model.AssetGroupTag{ID: 1, Type: model.AssetGroupTagTypeTier}, nil).Times(1)
 					mockDB.EXPECT().GetAssetGroupTagSelectorBySelectorId(gomock.Any(), 1).
 						Return(model.AssetGroupTagSelector{AssetGroupTagId: 1}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphDb.EXPECT().
-						PrepareCypherQuery(gomock.Any(), int64(queries.DefaultQueryFitnessLowerBoundSelector)).
+						PrepareCypherQuery(gomock.Any(), int64(queries.DefaultQueryFitnessLowerBoundSelector), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
@@ -1212,9 +1221,10 @@ func TestResources_UpdateAssetGroupTagSelector(t *testing.T) {
 						Return(model.AssetGroupTag{ID: 1}, nil).Times(1)
 					mockDB.EXPECT().GetAssetGroupTagSelectorBySelectorId(gomock.Any(), 1).
 						Return(model.AssetGroupTagSelector{AssetGroupTagId: 1}, nil).Times(1)
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 
 					mockGraphDb.EXPECT().
-						PrepareCypherQuery(gomock.Any(), int64(queries.DefaultQueryFitnessLowerBoundSelector)).
+						PrepareCypherQuery(gomock.Any(), int64(queries.DefaultQueryFitnessLowerBoundSelector), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
@@ -3222,8 +3232,9 @@ func TestResources_PreviewSelectors(t *testing.T) {
 					})
 				},
 				Setup: func() {
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphQuery.EXPECT().
-						PrepareCypherQuery(gomock.Eq("MATCH (n:User) RETURN n LIMIT 1;"), int64(queries.DefaultQueryFitnessLowerBoundSelector)).
+						PrepareCypherQuery(gomock.Eq("MATCH (n:User) RETURN n LIMIT 1;"), int64(queries.DefaultQueryFitnessLowerBoundSelector), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 				},
 				Test: func(output apitest.Output) {
@@ -3239,8 +3250,9 @@ func TestResources_PreviewSelectors(t *testing.T) {
 					})
 				},
 				Setup: func() {
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphQuery.EXPECT().
-						PrepareCypherQuery("invalid cypher", int64(queries.DefaultQueryFitnessLowerBoundSelector)).
+						PrepareCypherQuery("invalid cypher", int64(queries.DefaultQueryFitnessLowerBoundSelector), gomock.Any()).
 						Return(queries.PreparedQuery{}, errors.New("failure")).Times(1)
 				},
 				Test: func(output apitest.Output) {
@@ -3269,8 +3281,9 @@ func TestResources_PreviewSelectors(t *testing.T) {
 					})
 				},
 				Setup: func() {
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphQuery.EXPECT().
-						PrepareCypherQuery("MATCH (n:User) RETURN n LIMIT 1;", int64(queries.DefaultQueryFitnessLowerBoundSelector)).
+						PrepareCypherQuery("MATCH (n:User) RETURN n LIMIT 1;", int64(queries.DefaultQueryFitnessLowerBoundSelector), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 					mockGraphDb.EXPECT().ReadTransaction(gomock.Any(), gomock.Any()).Times(1)
 					mockDB.EXPECT().GetConfigurationParameter(gomock.Any(), appcfg.AGTParameterKey).Return(appcfg.Parameter{}, nil)
@@ -3288,7 +3301,9 @@ func TestResources_PreviewSelectors(t *testing.T) {
 						Seeds: model.SelectorSeeds{},
 					})
 				},
-				Setup: func() {},
+				Setup: func() {
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
+				},
 				Test: func(output apitest.Output) {
 					apitest.StatusCode(output, http.StatusBadRequest)
 					apitest.BodyContains(output, "seeds are required")
@@ -3307,8 +3322,9 @@ func TestResources_PreviewSelectors(t *testing.T) {
 				},
 				Setup: func() {
 					mockDB.EXPECT().GetValidDisplayKinds(gomock.Any())
+					mockDB.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil).Times(1)
 					mockGraphQuery.EXPECT().
-						PrepareCypherQuery("MATCH (n:User) RETURN n LIMIT 1;", int64(queries.DefaultQueryFitnessLowerBoundSelector)).
+						PrepareCypherQuery("MATCH (n:User) RETURN n LIMIT 1;", int64(queries.DefaultQueryFitnessLowerBoundSelector), gomock.Any()).
 						Return(queries.PreparedQuery{}, nil).Times(1)
 					mockGraphDb.EXPECT().ReadTransaction(gomock.Any(), gomock.Any()).Times(1)
 					mockDB.EXPECT().GetConfigurationParameter(gomock.Any(), appcfg.AGTParameterKey).Return(appcfg.Parameter{}, nil)

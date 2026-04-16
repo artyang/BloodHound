@@ -16,17 +16,23 @@
 package queries
 
 import (
-	"github.com/specterops/bloodhound/packages/go/graphschema/ad"
-	"github.com/specterops/bloodhound/packages/go/graphschema/azure"
+	"fmt"
+	"strings"
+
+	"github.com/specterops/bloodhound/cmd/api/src/model"
 	"github.com/specterops/dawgs/cypher/models/cypher"
 	"github.com/specterops/dawgs/cypher/models/walk"
+	"github.com/specterops/dawgs/graph"
 )
 
 const (
 	// Below are constant values for all accepted relationship type shortcuts
-	allAttackPathsRelationshipShortcutType   = "ALL_ATTACK_PATHS"
-	azureAttackPathsRelationshipShortcutType = "AZ_ATTACK_PATHS"
-	adAttackPathsRelationshipShortcutType    = "AD_ATTACK_PATHS"
+	allPrefix = "ALL"
+	suffix    = "_ATTACK_PATHS"
+)
+
+var (
+	allAttackPathsRelationshipShortcutType = fmt.Sprintf("%s%s", allPrefix, suffix)
 )
 
 // Rewriter rewrites certain Cypher AST elements to add additional functionality post-parsing.
@@ -35,12 +41,46 @@ type Rewriter struct {
 
 	HasMutation                 bool
 	HasRelationshipTypeShortcut bool
+	attackPathsByExtension      map[string]graph.Kinds
 }
 
-func NewRewriter() *Rewriter {
+func NewRewriter(relationships model.GraphSchemaRelationshipKindsWithNamedSchema) *Rewriter {
 	return &Rewriter{
-		Visitor: walk.NewVisitor[cypher.SyntaxNode](),
+		attackPathsByExtension: buildAttackPathsByExtension(relationships),
+		Visitor:                walk.NewVisitor[cypher.SyntaxNode](),
 	}
+}
+
+// buildAttackPathsByExtension groups traversable relationships by schema extension.
+// The returned map is keyed by the extension name uppercased and suffixed with
+// _ATTACK_PATHS and the value is the set of traversable relationship kinds
+// belonging to that extension.
+func buildAttackPathsByExtension(relationships model.GraphSchemaRelationshipKindsWithNamedSchema) map[string]graph.Kinds {
+	var (
+		attackPathsByExtension = make(map[string]graph.Kinds)
+		seenByExtension        = make(map[string]map[string]struct{})
+	)
+
+	for _, relationship := range relationships {
+		if !relationship.IsTraversable {
+			continue
+		}
+
+		var extensionKey = strings.ToUpper(relationship.SchemaName) + suffix
+
+		if _, ok := seenByExtension[extensionKey]; !ok {
+			seenByExtension[extensionKey] = make(map[string]struct{})
+		}
+
+		if _, exists := seenByExtension[extensionKey][relationship.Name]; exists {
+			continue
+		}
+
+		seenByExtension[extensionKey][relationship.Name] = struct{}{}
+		attackPathsByExtension[extensionKey] = append(attackPathsByExtension[extensionKey], graph.StringKind(relationship.Name))
+	}
+
+	return attackPathsByExtension
 }
 
 func (s *Rewriter) Enter(node cypher.SyntaxNode) {
@@ -50,25 +90,45 @@ func (s *Rewriter) Enter(node cypher.SyntaxNode) {
 
 	case *cypher.RelationshipPattern:
 		// The logic below handles relationship type shortcuts where the following type names expand into a collection
-		// of kinds
+		// of kinds sourced from the attackPathsByExtension map built at Rewriter construction time. Literal (non-shortcut)
+		// kinds mixed in with shortcuts are preserved and the resulting kind list is deduplicated.
+		var combinedKinds graph.Kinds
 		for _, kind := range typedNode.Kinds {
-			switch kind.String() {
-			case allAttackPathsRelationshipShortcutType:
-				s.HasRelationshipTypeShortcut = true
-				typedNode.Kinds = append(azure.PathfindingRelationships(), ad.PathfindingRelationships()...)
+			var kindName = kind.String()
 
-			case azureAttackPathsRelationshipShortcutType:
+			if kindName == allAttackPathsRelationshipShortcutType {
 				s.HasRelationshipTypeShortcut = true
-				typedNode.Kinds = azure.PathfindingRelationships()
-
-			case adAttackPathsRelationshipShortcutType:
+				for _, extensionKinds := range s.attackPathsByExtension {
+					combinedKinds = append(combinedKinds, extensionKinds...)
+				}
+			} else if extensionKinds, ok := s.attackPathsByExtension[kindName]; ok {
 				s.HasRelationshipTypeShortcut = true
-				typedNode.Kinds = ad.PathfindingRelationships()
-			}
-
-			if s.HasRelationshipTypeShortcut {
-				break
+				combinedKinds = append(combinedKinds, extensionKinds...)
+			} else {
+				combinedKinds = append(combinedKinds, kind)
 			}
 		}
+
+		if s.HasRelationshipTypeShortcut {
+			typedNode.Kinds = deduplicateKinds(combinedKinds)
+		}
 	}
+}
+
+// deduplicateKinds removes duplicate kinds from the list while preserving order.
+func deduplicateKinds(kinds graph.Kinds) graph.Kinds {
+	var (
+		seenKinds         = make(map[graph.Kind]struct{})
+		deduplicatedKinds = make(graph.Kinds, 0, len(kinds))
+	)
+
+	for _, kind := range kinds {
+		if _, ok := seenKinds[kind]; ok {
+			continue
+		}
+		seenKinds[kind] = struct{}{}
+		deduplicatedKinds = append(deduplicatedKinds, kind)
+	}
+
+	return deduplicatedKinds
 }
