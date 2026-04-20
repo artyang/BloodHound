@@ -17,7 +17,7 @@
 import { faClose } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { forwardRef } from 'react';
+import { forwardRef, HTMLAttributes, ReactNode } from 'react';
 import { AppIcon } from '../../styleguide/components/AppIcons/AppIcons';
 import { cn } from '../utils';
 
@@ -48,10 +48,10 @@ const iconMap = {
 
 const Alert = forwardRef<
     HTMLDivElement,
-    Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> &
+    Omit<HTMLAttributes<HTMLDivElement>, 'children'> &
         VariantProps<typeof alertVariants> & {
             action?: { label: string; onClick: () => void };
-            children: React.ReactNode;
+            children: ReactNode;
             onClose?: () => void;
             title?: string;
         }
@@ -67,7 +67,7 @@ const Alert = forwardRef<
         <div className='flex mt-1'>
             {action && (
                 <button
-                    aria-label='Dismiss alert'
+                    aria-label='Alert action'
                     className='h-6 font-medium uppercase'
                     onClick={action.onClick}
                     type='button'>

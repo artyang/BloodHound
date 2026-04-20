@@ -117,7 +117,7 @@ return (
             },
         },
     },
-    render: () => {
+    render: function Render() {
         const [visible, setVisible] = useState(true);
 
         return (
