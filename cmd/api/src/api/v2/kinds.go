@@ -59,7 +59,7 @@ func (s Resources) ListKinds(response http.ResponseWriter, request *http.Request
 				if nodeKind, ok := displayKinds[kind]; ok {
 					resp.NodeKinds[kind.String()] = nodeKind
 					// Asset group tags are node kinds as well as meta kinds, they do not have icons
-				} else if strings.HasPrefix(kind.String(), model.AssetGroupTagKindPrefix) || kind.Is(graph.StringKind("Meta"), graph.StringKind("MetaDetails")) {
+				} else if strings.HasPrefix(kind.String(), model.AssetGroupTagKindPrefix) || kind.Is(graph.StringKind("Meta"), graph.StringKind("MetaDetail"), graph.StringKind("MigrationData")) {
 					resp.NodeKinds[kind.String()] = graphschema.DisplayKind{
 						Name:        kind.String(),
 						DisplayName: kind.String(),
