@@ -13,6 +13,7 @@
 // limitations under the License.
 //
 // SPDX-License-Identifier: Apache-2.0
+
 import animate from 'tailwindcss-animate';
 
 export default {
@@ -42,6 +43,24 @@ export default {
                 contrast: 'var(--contrast)',
                 link: 'var(--link)',
                 error: 'var(--error)',
+
+                'status-error-fill': 'var(--status-error-fill)',
+                'status-error-main': 'var(--status-error-main)',
+                'status-error-text': 'var(--status-error-text)',
+
+                'status-indeterminate-fill': 'var(--status-indeterminate-fill)',
+
+                'status-info-fill': 'var(--status-info-fill)',
+                'status-info-main': 'var(--status-info-main)',
+                'status-info-text': 'var(--status-info-text)',
+
+                'status-success-fill': 'var(--status-success-fill)',
+                'status-success-main': 'var(--status-success-main)',
+                'status-success-text': 'var(--status-success-text)',
+
+                'status-warning-fill': 'var(--status-warning-fill)',
+                'status-warning-main': 'var(--status-warning-main)',
+                'status-warning-text': 'var(--status-warning-text)',
 
                 'neutral-1': 'var(--neutral-1)',
                 'neutral-2': 'var(--neutral-2)',
