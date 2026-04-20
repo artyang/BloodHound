@@ -99,7 +99,8 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
@@ -189,7 +190,8 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{}, errors.New("error"))
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{}, errors.New("error"))
 			},
 			expected: expected{
 				responseCode:   http.StatusBadRequest,
@@ -231,8 +233,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: true,
 				}, nil)
 				mocks.mockDatabase.EXPECT().AppendAuditLog(gomock.Any(), gomock.Any()).Return(errors.New("error"))
@@ -276,8 +279,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 				mocks.mockGraphQuery.EXPECT().RawCypherQuery(gomock.Any(), gomock.Eq(validPrimaryKinds), gomock.Any(), gomock.Any()).Return(model.UnifiedGraph{}, &neo4j.Neo4jError{})
@@ -321,8 +325,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 				mocks.mockGraphQuery.EXPECT().RawCypherQuery(gomock.Any(), gomock.Eq(validPrimaryKinds), gomock.Any(), gomock.Any()).Return(model.UnifiedGraph{}, nil)
@@ -366,8 +371,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(nil, errors.New("database error"))
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 			},
@@ -410,8 +416,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 				mocks.mockGraphQuery.EXPECT().RawCypherQuery(gomock.Any(), gomock.Eq(validPrimaryKinds), gomock.Any(), gomock.Any()).Return(model.UnifiedGraph{
@@ -469,8 +476,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 				mocks.mockGraphQuery.EXPECT().RawCypherQuery(gomock.Any(), gomock.Eq(validPrimaryKinds), gomock.Any(), gomock.Any()).Return(model.UnifiedGraph{
@@ -536,8 +544,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 				mocks.mockGraphQuery.EXPECT().RawCypherQuery(gomock.Any(), gomock.Eq(validPrimaryKinds), gomock.Any(), gomock.Any()).Return(model.UnifiedGraph{
@@ -613,8 +622,9 @@ func TestResources_CypherQuery(t *testing.T) {
 			},
 			setupMocks: func(t *testing.T, mocks *mock) {
 				t.Helper()
+				mocks.mockDatabase.EXPECT().GetGraphSchemaRelationshipKindsWithSchemaName(gomock.Any(), nil, nil, 0, 0).Return(nil, 0, nil)
 				mocks.mockDatabase.EXPECT().GetValidDisplayKinds(gomock.Any()).Return(validPrimaryKinds, nil)
-				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore)).Return(queries.PreparedQuery{
+				mocks.mockGraphQuery.EXPECT().PrepareCypherQuery("query", int64(queries.DefaultQueryFitnessLowerBoundExplore), gomock.Any()).Return(queries.PreparedQuery{
 					HasMutation: false,
 				}, nil)
 				mocks.mockGraphQuery.EXPECT().RawCypherQuery(gomock.Any(), gomock.Eq(validPrimaryKinds), gomock.Any(), gomock.Any()).Return(model.UnifiedGraph{

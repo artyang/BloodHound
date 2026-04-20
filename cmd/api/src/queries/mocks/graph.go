@@ -347,18 +347,18 @@ func (mr *MockGraphMockRecorder) GetPrimaryNodeKindCounts(ctx, validPrimaryKinds
 }
 
 // PrepareCypherQuery mocks base method.
-func (m *MockGraph) PrepareCypherQuery(rawCypher string, queryComplexityLimit int64) (queries.PreparedQuery, error) {
+func (m *MockGraph) PrepareCypherQuery(rawCypher string, queryComplexityLimit int64, relationships model.GraphSchemaRelationshipKindsWithNamedSchema) (queries.PreparedQuery, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "PrepareCypherQuery", rawCypher, queryComplexityLimit)
+	ret := m.ctrl.Call(m, "PrepareCypherQuery", rawCypher, queryComplexityLimit, relationships)
 	ret0, _ := ret[0].(queries.PreparedQuery)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // PrepareCypherQuery indicates an expected call of PrepareCypherQuery.
-func (mr *MockGraphMockRecorder) PrepareCypherQuery(rawCypher, queryComplexityLimit any) *gomock.Call {
+func (mr *MockGraphMockRecorder) PrepareCypherQuery(rawCypher, queryComplexityLimit, relationships any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PrepareCypherQuery", reflect.TypeOf((*MockGraph)(nil).PrepareCypherQuery), rawCypher, queryComplexityLimit)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PrepareCypherQuery", reflect.TypeOf((*MockGraph)(nil).PrepareCypherQuery), rawCypher, queryComplexityLimit, relationships)
 }
 
 // RawCypherQuery mocks base method.

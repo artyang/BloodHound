@@ -155,7 +155,7 @@ func (s Resources) GetAssetGroupTags(response http.ResponseWriter, request *http
 }
 
 // Checks that the selector seeds are valid.
-func validateSelectorSeeds(graph queries.Graph, seeds []model.SelectorSeed) error {
+func validateSelectorSeeds(graph queries.Graph, seeds []model.SelectorSeed, relationships model.GraphSchemaRelationshipKindsWithNamedSchema) error {
 	if len(seeds) <= 0 {
 		return fmt.Errorf("seeds are required")
 	}
@@ -171,7 +171,7 @@ func validateSelectorSeeds(graph queries.Graph, seeds []model.SelectorSeed) erro
 			return fmt.Errorf("all seeds must be of the same type")
 		}
 		if seed.Type == model.SelectorTypeCypher {
-			if _, err := graph.PrepareCypherQuery(seed.Value, queries.DefaultQueryFitnessLowerBoundSelector); err != nil {
+			if _, err := graph.PrepareCypherQuery(seed.Value, queries.DefaultQueryFitnessLowerBoundSelector, relationships); err != nil {
 				return fmt.Errorf("cypher is invalid: %v", err)
 			}
 		}
@@ -214,7 +214,9 @@ func (s *Resources) CreateAssetGroupTagSelector(response http.ResponseWriter, re
 	} else if actor, isUser := auth.GetUserFromAuthCtx(ctx.FromRequest(request).AuthCtx); !isUser {
 		slog.Error("Unable to get user from auth context")
 		api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusInternalServerError, "unknown user", request), response)
-	} else if err := validateSelectorSeeds(s.GraphQuery, createSelectorRequest.Seeds); err != nil {
+	} else if relationships, _, err := s.DB.GetGraphSchemaRelationshipKindsWithSchemaName(request.Context(), nil, nil, 0, 0); err != nil {
+		api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusInternalServerError, err.Error(), request), response)
+	} else if err := validateSelectorSeeds(s.GraphQuery, createSelectorRequest.Seeds, relationships); err != nil {
 		api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusBadRequest, err.Error(), request), response)
 	} else {
 		// defaults for optional pointer field request values
@@ -315,7 +317,12 @@ func (s *Resources) UpdateAssetGroupTagSelector(response http.ResponseWriter, re
 		// if seeds are not included, call the DB update with them set to nil
 		var seedsTemp []model.SelectorSeed
 		if len(selUpdateReq.Seeds) > 0 {
-			if err := validateSelectorSeeds(s.GraphQuery, selUpdateReq.Seeds); err != nil {
+			relationships, _, err := s.DB.GetGraphSchemaRelationshipKindsWithSchemaName(request.Context(), nil, nil, 0, 0)
+			if err != nil {
+				api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusInternalServerError, err.Error(), request), response)
+				return
+			}
+			if err := validateSelectorSeeds(s.GraphQuery, selUpdateReq.Seeds, relationships); err != nil {
 				api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusBadRequest, err.Error(), request), response)
 				return
 			}
@@ -1200,7 +1207,9 @@ func (s *Resources) PreviewSelectors(response http.ResponseWriter, request *http
 	} else if _, isUser := auth.GetUserFromAuthCtx(ctx.FromRequest(request).AuthCtx); !isUser {
 		slog.Error("Unable to get user from auth context")
 		api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusInternalServerError, "unknown user", request), response)
-	} else if err := validateSelectorSeeds(s.GraphQuery, body.Seeds); err != nil {
+	} else if relationships, _, err := s.DB.GetGraphSchemaRelationshipKindsWithSchemaName(request.Context(), nil, nil, 0, 0); err != nil {
+		api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusInternalServerError, err.Error(), request), response)
+	} else if err := validateSelectorSeeds(s.GraphQuery, body.Seeds, relationships); err != nil {
 		api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusBadRequest, err.Error(), request), response)
 	} else if expansion, err := validateAssetGroupExpansionMethodWithFallback(body.Expansion); err != nil {
 		api.WriteErrorResponse(request.Context(), api.BuildErrorResponse(http.StatusBadRequest, err.Error(), request), response)

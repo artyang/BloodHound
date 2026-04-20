@@ -156,7 +156,7 @@ type Graph interface {
 	ValidateOUs(ctx context.Context, ous []string) ([]string, error)
 	BatchNodeUpdate(ctx context.Context, nodeUpdate graph.NodeUpdate) error
 	RawCypherQuery(ctx context.Context, validPrimaryKinds graphschema.ValidPrimaryKinds, pQuery PreparedQuery, includeProperties bool) (model.UnifiedGraph, error)
-	PrepareCypherQuery(rawCypher string, queryComplexityLimit int64) (PreparedQuery, error)
+	PrepareCypherQuery(rawCypher string, queryComplexityLimit int64, relationships model.GraphSchemaRelationshipKindsWithNamedSchema) (PreparedQuery, error)
 	UpdateSelectorTags(ctx context.Context, db database.AgiData, selectors model.UpdatedAssetGroupSelectors) error
 	FetchNodeByGraphId(ctx context.Context, id graph.ID) (*graph.Node, error)
 }
@@ -421,7 +421,7 @@ type PreparedQuery struct {
 	HasMutation   bool
 }
 
-func (s *GraphQuery) PrepareCypherQuery(rawCypher string, queryComplexityLimit int64) (PreparedQuery, error) {
+func (s *GraphQuery) PrepareCypherQuery(rawCypher string, queryComplexityLimit int64, relationships model.GraphSchemaRelationshipKindsWithNamedSchema) (PreparedQuery, error) {
 	var (
 		cypherFilters = []frontend.Visitor{
 			&frontend.ExplicitProcedureInvocationFilter{},
@@ -450,7 +450,7 @@ func (s *GraphQuery) PrepareCypherQuery(rawCypher string, queryComplexityLimit i
 
 	// Query rewriter targets certain AST elements like relationship types and may rewrite them to add additional
 	// functionality after parsing
-	queryRewriter := NewRewriter()
+	queryRewriter := NewRewriter(relationships)
 
 	if err = walk.Cypher(queryModel, queryRewriter); err != nil {
 		return graphQuery, err

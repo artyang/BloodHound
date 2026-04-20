@@ -901,7 +901,7 @@ func TestRawCypherQuery(t *testing.T) {
 	require.NoError(t, err)
 
 	t.Run("Test return nodes", func(t *testing.T) {
-		preparedQuery, err := graphQuery.PrepareCypherQuery("match (n:User) return n", queries.DefaultQueryFitnessLowerBoundExplore)
+		preparedQuery, err := graphQuery.PrepareCypherQuery("match (n:User) return n", queries.DefaultQueryFitnessLowerBoundExplore, nil)
 		require.Nil(t, err)
 
 		results, err := graphQuery.RawCypherQuery(context.Background(), validPrimaryKinds, preparedQuery, false)
@@ -910,7 +910,7 @@ func TestRawCypherQuery(t *testing.T) {
 	})
 
 	t.Run("Test return edges", func(t *testing.T) {
-		preparedQuery, err := graphQuery.PrepareCypherQuery("match p = (m:Person)-[:Knows]->() return p", queries.DefaultQueryFitnessLowerBoundExplore)
+		preparedQuery, err := graphQuery.PrepareCypherQuery("match p = (m:Person)-[:Knows]->() return p", queries.DefaultQueryFitnessLowerBoundExplore, nil)
 		require.Nil(t, err)
 
 		results, err := graphQuery.RawCypherQuery(context.Background(), validPrimaryKinds, preparedQuery, false)
@@ -919,7 +919,7 @@ func TestRawCypherQuery(t *testing.T) {
 	})
 
 	t.Run("Test return properties", func(t *testing.T) {
-		preparedQuery, err := graphQuery.PrepareCypherQuery("match (m) where m.name = 'ALICE' return m", queries.DefaultQueryFitnessLowerBoundExplore)
+		preparedQuery, err := graphQuery.PrepareCypherQuery("match (m) where m.name = 'ALICE' return m", queries.DefaultQueryFitnessLowerBoundExplore, nil)
 		require.Nil(t, err)
 
 		results, err := graphQuery.RawCypherQuery(context.Background(), validPrimaryKinds, preparedQuery, true)
@@ -929,7 +929,7 @@ func TestRawCypherQuery(t *testing.T) {
 	})
 
 	t.Run("Test return literals", func(t *testing.T) {
-		preparedQuery, err := graphQuery.PrepareCypherQuery("match (m) where m.name = 'ALICE' return 7-6 = 1, count(m), max(m.name)", queries.DefaultQueryFitnessLowerBoundExplore)
+		preparedQuery, err := graphQuery.PrepareCypherQuery("match (m) where m.name = 'ALICE' return 7-6 = 1, count(m), max(m.name)", queries.DefaultQueryFitnessLowerBoundExplore, nil)
 		require.Nil(t, err)
 
 		results, err := graphQuery.RawCypherQuery(context.Background(), validPrimaryKinds, preparedQuery, false)
@@ -942,7 +942,7 @@ func TestRawCypherQuery(t *testing.T) {
 	})
 
 	t.Run("Test return combination", func(t *testing.T) {
-		preparedQuery, err := graphQuery.PrepareCypherQuery("match (m:User) return m, count(m)", queries.DefaultQueryFitnessLowerBoundExplore)
+		preparedQuery, err := graphQuery.PrepareCypherQuery("match (m:User) return m, count(m)", queries.DefaultQueryFitnessLowerBoundExplore, nil)
 		require.Nil(t, err)
 
 		results, err := graphQuery.RawCypherQuery(context.Background(), validPrimaryKinds, preparedQuery, false)
