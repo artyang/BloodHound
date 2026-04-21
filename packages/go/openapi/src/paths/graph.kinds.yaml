@@ -39,6 +39,15 @@ get:
                     type: array
                     items:
                       type: string
+                  node_kinds:
+                    type: array
+                    items:
+                      type: string
+                  edge_kinds:
+                    type: array
+                    items:
+                      type: string
+
     401:
       $ref: './../responses/unauthorized.yaml'
     403:
