@@ -13,13 +13,13 @@
 // limitations under the License.
 //
 // SPDX-License-Identifier: Apache-2.0
+
 import { PluginCreator } from 'tailwindcss/types/config';
+import { dark, light } from './colors';
 
 const plugin: PluginCreator = ({ addBase, addUtilities }) => {
     addBase({
         ' :root': {
-            '--contrast': '#121212',
-
             '--primary': '#33318f',
             '--primary-variant': '#261f7a',
             '--secondary': '#1a30ff',
@@ -27,6 +27,27 @@ const plugin: PluginCreator = ({ addBase, addUtilities }) => {
             '--secondary-variant-2': '#99a3ff',
             '--tertiary': '#02c577',
             '--tertiary-variant': '#5cc791',
+
+            // TODO: Update in https://specterops.atlassian.net/browse/BED-8069
+            //'--contrast': palette.common.white,
+
+            '--status-error-fill': light.status.error.fill,
+            '--status-error-main': light.status.error.main,
+            '--status-error-text': light.status.error.text,
+
+            '--status-indeterminate-fill': light.status.indeterminate.fill,
+
+            '--status-info-fill': light.status.info.fill,
+            '--status-info-main': light.status.info.main,
+            '--status-info-text': light.status.info.text,
+
+            '--status-success-fill': light.status.success.fill,
+            '--status-success-main': light.status.success.main,
+            '--status-success-text': light.status.success.text,
+
+            '--status-warning-fill': light.status.warning.fill,
+            '--status-warning-main': light.status.warning.main,
+            '--status-warning-text': light.status.warning.text,
 
             '--link': '#1a30ff',
 
@@ -38,6 +59,7 @@ const plugin: PluginCreator = ({ addBase, addUtilities }) => {
 
             '--error': '#b44641',
 
+            // These will be removed in favor of the base neutral-X's
             '--neutral-light-1': '#ffffff',
             '--neutral-light-2': '#f4f4f4',
             '--neutral-light-3': '#e3e7ea',
@@ -53,6 +75,27 @@ const plugin: PluginCreator = ({ addBase, addUtilities }) => {
 
         '.dark': {
             '--contrast': '#ffffff',
+
+            // TODO: Update in https://specterops.atlassian.net/browse/BED-8069
+            //'--contrast': palette.common.dark,
+
+            '--status-error-fill': dark.status.error.fill,
+            '--status-error-main': dark.status.error.main,
+            '--status-error-text': dark.status.error.text,
+
+            '--status-indeterminate-fill': dark.status.indeterminate.fill,
+
+            '--status-info-fill': dark.status.info.fill,
+            '--status-info-main': dark.status.info.main,
+            '--status-info-text': dark.status.info.text,
+
+            '--status-success-fill': dark.status.success.fill,
+            '--status-success-main': dark.status.success.main,
+            '--status-success-text': dark.status.success.text,
+
+            '--status-warning-fill': dark.status.warning.fill,
+            '--status-warning-main': dark.status.warning.main,
+            '--status-warning-text': dark.status.warning.text,
 
             '--neutral-1': '#121212',
             '--neutral-2': '#222222',
