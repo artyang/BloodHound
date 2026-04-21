@@ -39,6 +39,34 @@ get:
                     type: array
                     items:
                       type: string
+                  node_kinds:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        display_name:
+                          type: string
+                        icon:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            type:
+                              type: string
+                            color:
+                              type: string
+                  edge_kinds:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        display_name:
+                          type: string
+
     401:
       $ref: './../responses/unauthorized.yaml'
     403:

@@ -23,25 +23,57 @@ import (
 
 	"github.com/specterops/bloodhound/cmd/api/src/api"
 	"github.com/specterops/bloodhound/cmd/api/src/model"
+	"github.com/specterops/bloodhound/packages/go/graphschema"
 	"github.com/specterops/dawgs/graph"
 )
 
 type ListKindsResponse struct {
-	Kinds graph.Kinds `json:"kinds"`
+	Kinds     graph.Kinds                        `json:"kinds"`
+	NodeKinds map[string]graphschema.DisplayKind `json:"node_kinds"`
+	EdgeKinds map[string]graphschema.DisplayKind `json:"edge_kinds"`
 }
 
 // ListKinds returns all node kinds, edge kinds, and tier tags present in the system.
 // It is a comprehensive view of the various kinds the graph currently recognizes.
 func (s Resources) ListKinds(response http.ResponseWriter, request *http.Request) {
-	if kinds, err := s.Graph.FetchKinds(request.Context()); err != nil {
+	var (
+		resp = ListKindsResponse{NodeKinds: make(map[string]graphschema.DisplayKind), EdgeKinds: make(map[string]graphschema.DisplayKind)}
+		err  error
+	)
+
+	if resp.Kinds, err = s.Graph.FetchKinds(request.Context()); err != nil {
 		api.HandleDatabaseError(request, response, err)
 	} else {
-		// Alpha sort
-		slices.SortFunc(kinds, func(a, b graph.Kind) int {
+		// Alpha sort kind list
+		slices.SortFunc(resp.Kinds, func(a, b graph.Kind) int {
 			return strings.Compare(a.String(), b.String())
 		})
 
-		api.WriteBasicResponse(request.Context(), ListKindsResponse{Kinds: kinds}, http.StatusOK, response)
+		// This gets both custom node kinds (schemaless) and schema based node kinds
+		// Note: currently this is not an exhaustive list until all the custom-node sync work is complete
+		if displayKinds, err := s.DB.GetPrimaryDisplayKinds(request.Context()); err != nil {
+			api.HandleDatabaseError(request, response, err)
+		} else {
+			// Sort nodes and edge kinds for UI
+			for _, kind := range resp.Kinds {
+				if nodeKind, ok := displayKinds[kind]; ok {
+					resp.NodeKinds[kind.String()] = nodeKind
+					// Asset group tags are node kinds as well as meta kinds, they do not have icons
+				} else if strings.HasPrefix(kind.String(), model.AssetGroupTagKindPrefix) || kind.Is(graph.StringKind("Meta"), graph.StringKind("MetaDetail"), graph.StringKind("MigrationData")) {
+					resp.NodeKinds[kind.String()] = graphschema.DisplayKind{
+						Name:        kind.String(),
+						DisplayName: kind.String(),
+					}
+				} else {
+					resp.EdgeKinds[kind.String()] = graphschema.DisplayKind{
+						Name:        kind.String(),
+						DisplayName: kind.String(),
+					}
+				}
+			}
+		}
+
+		api.WriteBasicResponse(request.Context(), resp, http.StatusOK, response)
 	}
 }
 
